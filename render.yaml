@@ -1,0 +1,6 @@
+services:
+  - type: web
+    runtime: static
+    name: mini-cloud-server
+    buildCommand: echo "No build step required"
+    staticPublishPath: .
