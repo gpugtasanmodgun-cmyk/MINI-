@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09051a">
+<meta name="description" content="MINI Cloud Server — คลาวด์เซิร์ฟเวอร์และพื้นที่จัดเก็บข้อมูลประสิทธิภาพสูง">
+<title>MINI Cloud Server — คลาวด์เซิร์ฟเวอร์</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800;900&family=Inter:wght@400;600;700;800;900&display=swap');
+:root{--bg:#080514;--purple:#9b4dff;--pink:#df5cff;--muted:#aaa2c4;--white:#f8f5ff;--line:rgba(185,124,255,.2);--gold:#ffca66}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#32115c 0,transparent 45%),var(--bg);color:var(--white);font-family:'Kanit',sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(rgba(155,77,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(155,77,255,.08) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(to bottom,black,transparent 75%);z-index:-1}
+a{color:inherit;text-decoration:none}.wrap{width:min(1160px,calc(100% - 40px));margin:auto}
+.announcement{background:linear-gradient(90deg,#40117b,#8c2de5,#40117b);padding:9px 20px;text-align:center;font-size:12px;font-weight:600;min-height:38px}.announcement span{display:inline-block;transition:opacity .25s}
+header{position:sticky;top:0;z-index:20;background:rgba(8,5,20,.82);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:.07em;font-family:Inter,sans-serif}.brandmark{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,#d05cff,#5d24dc);display:grid;place-items:center;box-shadow:0 0 24px #a13eff66;font-size:20px}.brand small{display:block;color:#b8a9d8;font:700 9px Inter,sans-serif;letter-spacing:.24em;margin-top:3px}.links{display:flex;align-items:center;gap:28px;color:#c9c0df;font-size:13px}.links a:hover{color:white}.navbtn,.primary{border:0;border-radius:12px;padding:12px 18px;background:linear-gradient(110deg,#8b35ee,#c34bff);color:white;font-family:inherit;font-weight:700;cursor:pointer;box-shadow:0 8px 26px #8b35ee40;transition:.2s}.navbtn:hover,.primary:hover{transform:translateY(-2px);box-shadow:0 12px 34px #a13eff66}
+.hero{padding:68px 0 52px;position:relative}.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:38px;align-items:center}.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #a34dff66;border-radius:999px;background:#a34dff12;color:#d9b8ff;font-size:11px;font-weight:700;letter-spacing:.08em}.dot{width:7px;height:7px;background:#8cffc4;border-radius:50%;box-shadow:0 0 12px #8cffc4}.hero h1{font-size:clamp(39px,5vw,65px);line-height:1.13;letter-spacing:-.025em;margin:22px 0 15px}.gradient{background:linear-gradient(100deg,#fff 15%,#d9a8ff 55%,#a75bff);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:#b9b0d1;line-height:1.9;max-width:510px;font-size:15px}.hero-actions{display:flex;gap:13px;align-items:center;margin-top:25px}.secondary{border:1px solid #7650a8;background:#ffffff08;color:white;border-radius:12px;padding:11px 18px;font-family:inherit;font-weight:600;cursor:pointer}.trust{display:flex;gap:22px;margin-top:30px;color:#aaa1c2;font-size:11px}.trust b{color:#f3eaff;display:block;font:800 14px Inter,sans-serif;margin-bottom:4px}
+.visual{min-height:390px;border:1px solid #a54bff55;border-radius:28px;background:radial-gradient(circle at 50% 30%,#6724a855,transparent 52%),linear-gradient(145deg,#1d1037,#0b0719 70%);position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;box-shadow:0 25px 90px #6d27c533,inset 0 0 55px #9a42ff13}.visual:before,.visual:after{content:"";position:absolute;border:1px solid #b05bff55;border-radius:50%;width:310px;height:310px;transform:rotateX(65deg);box-shadow:0 0 30px #a63dff44;top:35px}.visual:after{width:390px;height:390px;border-color:#7234e955;top:0}.mascot{position:relative;z-index:2;width:100%;height:390px;object-fit:cover;object-position:top left;mix-blend-mode:screen;filter:drop-shadow(0 0 22px #a64cff55);mask-image:linear-gradient(to right,black 72%,transparent 100%),linear-gradient(to top,black 75%,transparent 100%);mask-composite:intersect}.visual-label{position:absolute;z-index:3;bottom:15px;right:17px;color:#d5b6ff;font-size:10px;letter-spacing:.12em;font-weight:700;text-shadow:0 2px 6px #090313}
+.section{padding:60px 0}.section-head{text-align:center;margin-bottom:34px}.kicker{color:#c17dff;font-size:11px;font-weight:700;letter-spacing:.15em}.section h2{font-size:clamp(29px,4vw,42px);margin:8px 0;line-height:1.3}.section-head p{color:var(--muted);font-size:13px;line-height:1.8}
+.packages{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:stretch}.package{position:relative;padding:23px 19px 20px;border:1px solid #7044a5;border-radius:20px;background:linear-gradient(160deg,#1a1033,#0d091d 72%);box-shadow:0 14px 40px #0004;transition:.25s;display:flex;flex-direction:column}.package:hover{transform:translateY(-7px);border-color:#c06aff;box-shadow:0 18px 45px #a13eff26}.package.featured{border:1px solid #ffca66;box-shadow:0 0 0 1px #ffca6633,0 0 35px #ffb84422;background:linear-gradient(160deg,#2b1b2c,#10091b 70%)}.tag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:linear-gradient(90deg,#ffbd54,#ffe4a0);color:#27132b;border-radius:99px;padding:6px 13px;font-size:10px;font-weight:800}.package h3{font:800 27px Inter,sans-serif;margin:2px 0 5px}.storage{color:#a99dbf;font-size:11px}.server-icon{height:103px;display:grid;place-items:center;color:#bd7bff;font-size:54px;text-shadow:0 0 28px #a24cff}.features{list-style:none;padding:0;margin:6px 0 20px;display:grid;gap:10px;color:#d7cfe6;font-size:12px}.features li:before{content:"✓";display:inline-grid;place-items:center;width:18px;height:18px;margin-right:8px;border-radius:50%;background:#7d2be9;color:white;font-weight:900}.pricebox{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}.price{font:900 34px Inter,sans-serif;letter-spacing:-.05em}.price small{font:500 11px 'Kanit',sans-serif;color:#b9aecb;letter-spacing:0}.package .primary{width:100%;margin-top:15px}.featured .primary{background:linear-gradient(100deg,#d68b28,#ffcf70);color:#251327;box-shadow:0 8px 24px #ffbf5033}
+.benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:32px}.benefit{border:1px solid var(--line);background:#ffffff06;border-radius:16px;padding:19px;display:flex;gap:13px;align-items:center}.benefit i{font-style:normal;font-size:24px}.benefit b{font-size:12px;display:block}.benefit small{color:#a99fbe;font-size:10px;display:block;margin-top:5px}
+.cta{margin:32px 0 75px;padding:36px;border:1px solid #8e45d8;border-radius:24px;background:radial-gradient(ellipse at 90% 20%,#7026a944,transparent 45%),linear-gradient(120deg,#1b1033,#10091f);display:flex;justify-content:space-between;align-items:center;gap:20px}.cta h2{margin:0 0 8px;font-size:25px}.cta p{margin:0;color:#b3a9c8;font-size:12px}
+footer{border-top:1px solid var(--line);padding:28px 0;color:#8f86a7;font-size:11px}.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;z-index:50;background:#05030bcc;backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.checkout{width:min(540px,100%);max-height:92vh;overflow:auto;border:1px solid #a65bff88;border-radius:22px;background:linear-gradient(150deg,#1b1034,#0b0718 75%);box-shadow:0 25px 90px #000b,0 0 50px #8d36e933;padding:25px;animation:pop .25s ease}@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}.checkout-top{display:flex;justify-content:space-between;align-items:center}.checkout h2{margin:4px 0 5px}.muted{color:#a89fbd;font-size:12px;line-height:1.7}.close{border:1px solid var(--line);background:#ffffff0b;color:white;border-radius:10px;width:36px;height:36px;cursor:pointer;font-size:20px}.summary{display:flex;justify-content:space-between;align-items:center;padding:16px;margin:20px 0;border-radius:14px;background:#ffffff08;border:1px solid var(--line)}.summary strong{font:800 20px Inter,sans-serif}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:11px;color:#cfc4e4;font-weight:700}.field input{width:100%;padding:13px;border-radius:10px;border:1px solid #60447f;background:#0b0718;color:white;outline:none;font-family:inherit}.field input:focus{border-color:#c077ff;box-shadow:0 0 0 3px #a34dff22}.methods{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.method{padding:13px;border-radius:12px;border:1px solid #60447f;background:#ffffff06;color:#eee;text-align:left;cursor:pointer;font-family:inherit}.method.active{border-color:#c178ff;background:#9c4cff1c}.method b{display:block;font-size:12px}.method small{color:#a99fbe;font-size:10px}.notice{font-size:10px;color:#a89fbd;line-height:1.7;padding:12px;background:#ffffff07;border-radius:10px;margin:14px 0}.checkout .primary{width:100%;padding:14px}.success{display:none;text-align:center;padding:22px 8px}.success .check{font-size:50px;color:#8cffc4}.success h3{font-size:24px}.success code{display:inline-block;padding:10px 14px;background:#ffffff0d;border:1px solid var(--line);border-radius:8px;color:#d9b5ff}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:28px}.visual{min-height:330px}.mascot{height:330px;width:min(100%,500px)}.packages{grid-template-columns:repeat(2,1fr)}.links{gap:15px}.benefits{grid-template-columns:1fr}}
+@media(max-width:560px){.wrap{width:min(100% - 28px,1160px)}.nav{height:64px}.links a:not(.navbtn){display:none}.navbtn{padding:9px 12px;font-size:11px}.hero{padding:45px 0 32px}.hero h1{font-size:39px}.hero p{font-size:13px}.trust{gap:14px}.visual{min-height:270px}.mascot{height:270px}.packages{grid-template-columns:1fr;gap:22px}.package{padding:22px}.section{padding:45px 0}.cta{padding:24px;align-items:flex-start;flex-direction:column}.methods{grid-template-columns:1fr 1fr}.checkout{padding:20px}}
+
+/* Payment + order tracking + admin */
+.checkout{width:min(650px,100%)}.pay-screen,.track-screen,.admin-screen{display:none}
+.pay-qr{width:min(100%,360px);display:block;margin:14px auto;border-radius:8px;background:white}
+.pay-head{text-align:center}.pay-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.pay-meta>div{padding:12px;border:1px solid var(--line);border-radius:12px;background:#ffffff08}
+.pay-meta small{display:block;color:#a99fbe;font-size:10px}.pay-meta b{font-size:13px}
+.upload-box{border:1px dashed #9560c9;border-radius:12px;padding:14px;background:#ffffff06}
+.upload-box input{width:100%;font-size:11px;color:#cfc4e4}
+.status-wrap{border:1px solid var(--line);border-radius:16px;padding:18px;background:#ffffff07;margin:18px 0}
+.status-pill{display:inline-flex;padding:6px 11px;border-radius:99px;background:#8b35ee22;color:#d9b8ff;font-size:11px;font-weight:700}
+.progress-track{height:7px;background:#ffffff14;border-radius:20px;overflow:hidden;margin:13px 0}.progress-fill{height:100%;background:linear-gradient(90deg,#8b35ee,#e05cff);border-radius:20px;transition:width .4s}
+.timeline{display:grid;gap:12px;margin:18px 0}.step{display:flex;gap:11px;align-items:flex-start;color:#8f86a7;font-size:12px}.step .bubble{width:23px;height:23px;border:1px solid #66517f;border-radius:50%;display:grid;place-items:center;flex:none;font:700 10px Inter,sans-serif}.step.done{color:#f3eaff}.step.done .bubble{background:#812de2;border-color:#b36cff;color:white}
+.admin-link{opacity:.55;font-size:10px}.admin-order{border:1px solid var(--line);border-radius:13px;padding:14px;margin:12px 0;background:#ffffff06}.admin-order select,.admin-order input,.track-input{width:100%;padding:10px;border:1px solid #60447f;border-radius:9px;background:#0b0718;color:white;font:inherit;margin-top:7px}.admin-order button{margin-top:9px}.track-code{font:800 17px Inter,sans-serif;color:#d9b5ff}
+@media(max-width:560px){.pay-meta{grid-template-columns:1fr 1fr}.checkout{padding:17px}.pay-qr{width:min(100%,320px)}}
+
+
+/* Premium server resource dashboard */
+.server-dashboard{margin:18px 0;border:1px solid #6f42a0;border-radius:18px;padding:17px;background:linear-gradient(145deg,#17102a,#0d0a19 72%);box-shadow:0 12px 40px #0005,inset 0 1px #ffffff12}
+.server-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.server-live{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid #2a9b70;border-radius:99px;background:#0b8d4a20;color:#79e8b3;font-size:10px;font-weight:800}
+.server-live:before{content:"";width:7px;height:7px;border-radius:50%;background:#48e69b;box-shadow:0 0 12px #48e69b}
+.server-live.maintenance{border-color:#b98636;background:#b9863620;color:#ffd27c}.server-live.maintenance:before{background:#ffbf4a;box-shadow:0 0 12px #ffbf4a}
+.server-live.offline{border-color:#a83d58;background:#a83d5820;color:#ff8ca4}.server-live.offline:before{background:#ff5878;box-shadow:0 0 12px #ff5878}
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric-card{padding:13px;border:1px solid #ffffff14;border-radius:13px;background:linear-gradient(145deg,#ffffff0b,#ffffff03);min-width:0}
+.metric-label{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#b9aecb;font-size:10px}
+.metric-value{font:800 21px Inter,system-ui,sans-serif;color:#fff;margin:7px 0 2px;letter-spacing:-.5px}
+.metric-value small{font-size:10px;color:#a89bbd;font-weight:600;letter-spacing:0}
+.metric-bar{height:6px;border-radius:20px;background:#ffffff14;overflow:hidden;margin-top:9px}
+.metric-bar span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#8b35ee,#dc65ff);box-shadow:0 0 12px #a84cff80}
+.server-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:11px}
+.server-meta>div{padding:10px;border-radius:10px;background:#ffffff08}
+.server-meta small{display:block;color:#9e93b0;font-size:9px}.server-meta b{font-size:11px;color:#eee}
+.admin-metrics{border:1px solid #70459a;border-radius:12px;padding:12px;margin:12px 0;background:#160f25}
+.admin-metrics h4{margin:0 0 10px;color:#e5ccff;font-size:12px}
+.admin-metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.admin-metric-grid label{font-size:10px;color:#bcb0ce}
+.admin-metric-grid input,.admin-metric-grid select{margin-top:5px}
+@media(max-width:480px){.metric-grid{gap:7px}.metric-card{padding:10px}.metric-value{font-size:18px}.admin-metric-grid{grid-template-columns:1fr 1fr}}
+
+
+/* Brand refresh + public capacity/status center */
+.brandmark{background:transparent;box-shadow:none;border-radius:0;width:48px;height:48px;overflow:hidden}
+.brandmark img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 9px #a84cff88)}
+.visual{align-items:center;padding:18px;background:radial-gradient(circle at 50% 45%,#54218b66,transparent 65%),linear-gradient(145deg,#160d2b,#080514 78%)}
+.brand-hero-logo{position:relative;z-index:2;width:100%;max-width:560px;height:auto;object-fit:contain;filter:drop-shadow(0 0 28px #9d43ff66);mix-blend-mode:screen}
+.visual-label{letter-spacing:.18em}
+.status-overview{border:1px solid #7946ae;border-radius:22px;padding:24px;background:radial-gradient(ellipse at 90% 0%,#6125a533,transparent 48%),linear-gradient(145deg,#1b1032,#0b0718);box-shadow:0 20px 60px #0005}
+.status-overview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.capacity-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.capacity-card{padding:16px;border:1px solid #ffffff16;border-radius:14px;background:#ffffff08}
+.capacity-card small{display:block;color:#b9aecb;font-size:10px}.capacity-card strong{display:block;font:800 25px Inter,sans-serif;margin:8px 0 3px}.capacity-card em{font-style:normal;color:#a99dbf;font-size:10px}
+.activity-box{margin-top:14px;border:1px solid #ffffff15;background:#ffffff08;border-radius:14px;padding:15px}.activity-box b{display:block;margin-bottom:5px}.activity-box p{margin:0;color:#c4b8d7;font-size:12px;line-height:1.8;white-space:pre-wrap}
+.admin-global{margin:14px 0;padding:16px;border:1px solid #8a4ac0;border-radius:15px;background:#160e29}.admin-global h3{margin:0 0 10px;font-size:15px;color:#e3c4ff}.admin-capacity-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.admin-capacity-grid label{font-size:10px;color:#c7bad9}.admin-capacity-grid input{margin-top:5px}
+.slip-preview{margin:12px 0;padding:12px;border:1px solid #69438d;border-radius:13px;background:#0b0718}.slip-preview img{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:8px;background:#fff}.slip-preview iframe{width:100%;height:360px;border:0;border-radius:8px;background:white}.slip-preview a{display:inline-block;margin-top:8px;color:#d9b5ff;text-decoration:underline;font-size:12px}
+.admin-order{overflow:hidden}
+@media(max-width:900px){.capacity-grid,.admin-capacity-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.capacity-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.capacity-card{padding:12px}.capacity-card strong{font-size:20px}.status-overview{padding:16px}.admin-capacity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.brandmark{width:42px;height:42px}}
+
+</style>
+</head>
+<body>
+<div class="announcement"><span id="announcement">✦ ยินดีต้อนรับสู่ MINI CLOUD SERVER — คลาวด์เซิร์ฟเวอร์ที่พร้อมไปกับคุณ</span></div>
+<header><div class="wrap nav">
+<a class="brand" href="#"><span class="brandmark"><img src="assets/mini-cloud-logo.png" alt="MINI Cloud Server logo"></span><span>MINI<small>CLOUD SERVER</small></span></a>
+<nav class="links"><a href="#packages">แพ็กเกจ</a><a href="#system-status">สถานะระบบ</a><a href="#features">จุดเด่นของเรา</a><a href="#support">ติดต่อเรา</a><button class="navbtn" onclick="document.querySelector('#packages').scrollIntoView({behavior:'smooth'})">เลือกแพ็กเกจ ↗</button></nav>
+</div></header>
+<main>
+<section class="hero"><div class="wrap hero-grid">
+<div><span class="eyebrow"><span class="dot"></span> คลาวด์ทรงพลัง ในราคาที่คุ้มค่า</span>
+<h1>พื้นที่จัดเก็บที่ใช่<br>พร้อมพลังจาก <span class="gradient">MINI Cloud</span></h1>
+<p>บริการคลาวด์เซิร์ฟเวอร์และพื้นที่จัดเก็บข้อมูลที่ตอบโจทย์ทุกการใช้งาน เลือกแพ็กเกจที่เหมาะกับคุณ ใช้งานได้จากทุกที่ พร้อมประสิทธิภาพที่คุณวางใจได้</p>
+<div class="hero-actions"><a class="primary" href="#packages">ดูแพ็กเกจทั้งหมด&nbsp; →</a><a class="secondary" href="#features">ทำความรู้จัก MINI</a></div>
+<div class="trust"><div><b>24/7</b>พร้อมให้บริการ</div><div><b>ความเร็วสูง</b>ใช้งานลื่นไหล</div><div><b>ปลอดภัย</b>ใส่ใจข้อมูลคุณ</div></div></div>
+<div class="visual"><img class="brand-hero-logo" src="assets/mini-cloud-logo.png" alt="MINI Cloud Server premium logo"><div class="visual-label">PREMIUM CLOUD INFRASTRUCTURE</div></div>
+</div></section>
+<section class="section" id="packages"><div class="wrap">
+<div class="section-head"><div class="kicker">แพ็กเกจที่ยืดหยุ่น สำหรับทุกการใช้งาน</div><h2>เลือกแพ็กเกจ <span class="gradient">ที่เหมาะกับคุณ</span></h2><p>พื้นที่จัดเก็บหลายขนาด พร้อมให้คุณเลือกใช้งาน<br>ราคาทั้งหมดแสดงเป็นดอลลาร์สหรัฐ (USD)</p></div>
+<div class="packages">
+<article class="package"><h3>100GB</h3><div class="storage">แพ็กเกจเริ่มต้น</div><div class="server-icon">▤</div><ul class="features"><li>พื้นที่จัดเก็บ 100GB</li><li>เข้าใช้งานได้จากทุกที่</li><li>ประสิทธิภาพความเร็วสูง</li></ul><div class="pricebox"><div class="price">$4.99 <small>/ เดือน</small></div><button class="primary" onclick="checkout('100GB',4.99)">เลือกแพ็กเกจนี้</button></div></article>
+<article class="package"><h3>250GB</h3><div class="storage">แพ็กเกจมาตรฐาน</div><div class="server-icon">▤</div><ul class="features"><li>พื้นที่จัดเก็บ 250GB</li><li>เข้าใช้งานได้จากทุกที่</li><li>ประสิทธิภาพความเร็วสูง</li></ul><div class="pricebox"><div class="price">$7.99 <small>/ เดือน</small></div><button class="primary" onclick="checkout('250GB',7.99)">เลือกแพ็กเกจนี้</button></div></article>
+<article class="package featured"><div class="tag">✦ แนะนำ</div><h3>500GB</h3><div class="storage">แพ็กเกจยอดนิยม</div><div class="server-icon">▤</div><ul class="features"><li>พื้นที่จัดเก็บ 500GB</li><li>เข้าใช้งานได้จากทุกที่</li><li>ประสิทธิภาพความเร็วสูงพิเศษ</li></ul><div class="pricebox"><div class="price">$12.99 <small>/ เดือน</small></div><button class="primary" onclick="checkout('500GB',12.99)">เลือกแพ็กเกจนี้</button></div></article>
+<article class="package"><h3>1TB</h3><div class="storage">แพ็กเกจสูงสุด</div><div class="server-icon">▤</div><ul class="features"><li>พื้นที่จัดเก็บ 1TB</li><li>เข้าใช้งานได้จากทุกที่</li><li>ประสิทธิภาพความเร็วระดับสูงสุด</li></ul><div class="pricebox"><div class="price">$24.99 <small>/ เดือน</small></div><button class="primary" onclick="checkout('1TB',24.99)">เลือกแพ็กเกจนี้</button></div></article>
+</div>
+<div class="benefits" id="features"><div class="benefit"><i>◈</i><div><b>ความปลอดภัยต้องมาก่อน</b><small>ใส่ใจการปกป้องข้อมูลของคุณ</small></div></div><div class="benefit"><i>ϟ</i><div><b>ประสิทธิภาพที่คุณวางใจ</b><small>เข้าถึงข้อมูลได้รวดเร็วและลื่นไหล</small></div></div><div class="benefit"><i>☏</i><div><b>ทีมงานพร้อมดูแล</b><small>มีทีมสนับสนุนคอยช่วยเหลือ</small></div></div></div>
+</div></section>
+<section class="section" id="system-status"><div class="wrap"><div class="section-head"><div class="kicker">MINI CLOUD SYSTEM STATUS</div><h2>สถานะระบบ <span class="gradient">และพื้นที่คงเหลือ</span></h2><p>ตรวจสอบภาพรวมทรัพยากรและความพร้อมให้บริการล่าสุด</p></div><div class="status-overview"><div class="status-overview-head"><div><div class="kicker">SERVICE OVERVIEW</div><h3 style="margin:4px 0">ภาพรวมความจุแพ็กเกจ</h3></div><span class="server-live online" id="publicSystemState">ระบบออนไลน์</span></div><div class="capacity-grid" id="publicCapacity"></div><div class="activity-box"><b>✦ กำลังดำเนินการ</b><p id="publicActivity">ระบบพร้อมให้บริการตามปกติ</p></div><div class="muted" style="margin-top:12px" id="publicUpdated">อัปเดตล่าสุด: รอข้อมูลจากผู้ดูแลระบบ</div></div></div></section>
+<div class="wrap"><section class="cta" id="support"><div><h2>พร้อมเริ่มต้นใช้งาน MINI แล้วหรือยัง?</h2><p>เลือกแพ็กเกจที่ใช่ แล้วเริ่มต้นประสบการณ์คลาวด์ของคุณได้เลย</p></div><a class="primary" href="#packages">เลือกแพ็กเกจเลย&nbsp; →</a></section></div>
+</main>
+<footer><div class="wrap foot"><div><b style="color:#eee">MINI CLOUD SERVER</b><br><span>© <span id="year"></span> MINI Cloud Server. สงวนลิขสิทธิ์</span></div><div>บริการคลาวด์เซิร์ฟเวอร์ · พร้อมรองรับทุกการเติบโต · <a class="admin-link" href="javascript:openAdmin()">ผู้ดูแลระบบ</a></div></div></footer>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle" onclick="if(event.target===this)closeCheckout()">
+<div class="checkout">
+<div id="checkoutForm">
+<div class="checkout-top"><div><div class="kicker">สั่งซื้อแพ็กเกจ MINI</div><h2 id="checkoutTitle">ยืนยันคำสั่งซื้อ</h2><div class="muted">กรอกอีเมลเพื่อสร้างคำสั่งซื้อของคุณ</div></div><button class="close" onclick="closeCheckout()" aria-label="ปิด">×</button></div>
+<div class="summary"><div><div class="muted">แพ็กเกจที่เลือก</div><b id="planName">500GB</b><div class="muted">ค่าบริการรายเดือน</div></div><strong id="planPrice">$12.99</strong></div>
+<div class="field"><label for="email">อีเมลสำหรับติดต่อ</label><input id="email" type="email" placeholder="you@example.com" required></div>
+<button class="primary" onclick="createOrder()">ดำเนินการชำระเงิน&nbsp; →</button>
+</div>
+
+<div class="pay-screen" id="payScreen">
+<div class="checkout-top"><div><div class="kicker">PAYMENT</div><h2>ชำระค่าบริการ</h2><div class="muted">สแกน QR Code เพื่อชำระเงินผ่านแอปธนาคาร</div></div><button class="close" onclick="closeCheckout()">×</button></div>
+<div class="pay-head"><img class="pay-qr" src="assets/scb-promptpay-qr.webp" alt="QR Code สำหรับชำระเงิน SCB PromptPay"></div>
+<div class="pay-meta"><div><small>แพ็กเกจ</small><b id="payPlan">500GB</b></div><div><small>ยอดแพ็กเกจ</small><b id="payPrice">$12.99 / เดือน</b></div><div><small>หมายเลขคำสั่งซื้อ</small><b id="payOrderCode">MINI-XXXXXX</b></div><div><small>สถานะการชำระเงิน</small><b style="color:#ffcf70">รอตรวจสอบ</b></div></div>
+<div class="notice">หลังโอนเงินแล้ว กรุณาแนบสลิปเพื่อส่งให้ทีมงานตรวจสอบ ยอดเงินบาทที่ต้องชำระให้ยึดตามยอดที่ผู้ดูแลแจ้งก่อนโอน</div>
+<div class="field upload-box"><label for="slipFile">แนบสลิปการโอนเงิน (ถ้ามี)</label><input id="slipFile" type="file" accept="image/*,.pdf"><small class="muted" id="slipName">ยังไม่ได้เลือกไฟล์</small></div>
+<button class="primary" onclick="submitPayment()">แจ้งชำระเงินแล้ว&nbsp; →</button>
+<button class="secondary" style="width:100%;margin-top:9px" onclick="showTracking()">ติดตามคำสั่งซื้อ</button>
+</div>
+
+<div class="track-screen" id="trackScreen">
+<div class="checkout-top"><div><div class="kicker">ORDER TRACKING</div><h2>สถานะคำสั่งซื้อ</h2><div class="muted">ติดตามการดำเนินงานของ MINI Cloud Server</div></div><button class="close" onclick="closeCheckout()">×</button></div>
+<div id="trackingContent"></div>
+<button class="secondary" style="width:100%" onclick="closeCheckout()">กลับสู่หน้าร้าน</button>
+</div>
+<div class="success" id="success"><div class="check">✓</div><h3>สร้างคำสั่งซื้อแล้ว</h3><p class="muted">หมายเลขคำสั่งซื้อของคุณ</p><code id="orderRef">MINI-000000</code><button class="primary" style="width:100%;margin-top:18px" onclick="closeCheckout()">กลับสู่หน้าร้าน</button></div>
+</div></div>
+
+<!-- Admin dashboard: open using the small Admin link in the footer -->
+<div class="modal" id="adminModal" role="dialog" aria-modal="true" onclick="if(event.target===this)closeAdmin()">
+<div class="checkout">
+<div class="checkout-top"><div><div class="kicker">MINI CONTROL CENTER</div><h2>แผงควบคุมผู้ดูแล</h2><div class="muted">ตรวจสอบคำสั่งซื้อและอัปเดตสถานะให้ลูกค้า</div></div><button class="close" onclick="closeAdmin()">×</button></div>
+<div id="adminLogin"><div class="field"><label>รหัสผ่านผู้ดูแล (เดโม)</label><input id="adminPassword" type="password" placeholder="รหัสผ่าน"></div><button class="primary" style="width:100%" onclick="adminLogin()">เข้าสู่ระบบ</button></div>
+<div id="adminPanel" style="display:none"><div class="notice">ข้อมูลเดโมบันทึกในเบราว์เซอร์เครื่องนี้เท่านั้น ระบบจริงควรใช้ฐานข้อมูลและระบบเข้าสู่ระบบฝั่งเซิร์ฟเวอร์</div><div class="admin-global"><h3>◈ ตั้งค่าสถานะระบบและจำนวนพื้นที่คงเหลือ</h3><div class="field"><label>สถานะภาพรวมระบบ</label><select id="globalState"><option value="online">ออนไลน์ / ให้บริการปกติ</option><option value="maintenance">กำลังปรับปรุงระบบ</option><option value="offline">หยุดให้บริการชั่วคราว</option></select></div><div class="field"><label>ข้อความกำลังดำเนินการ (แสดงหน้าเว็บ)</label><input id="globalActivity" placeholder="เช่น กำลังเพิ่มโหนดเซิร์ฟเวอร์ใหม่ คาดว่าจะเสร็จ 22:00 น."></div><div class="admin-capacity-grid"><label>100GB คงเหลือ<input id="cap100" type="number" min="0"></label><label>250GB คงเหลือ<input id="cap250" type="number" min="0"></label><label>500GB คงเหลือ<input id="cap500" type="number" min="0"></label><label>1TB คงเหลือ<input id="cap1tb" type="number" min="0"></label><label>100GB ทั้งหมด<input id="total100" type="number" min="0"></label><label>250GB ทั้งหมด<input id="total250" type="number" min="0"></label><label>500GB ทั้งหมด<input id="total500" type="number" min="0"></label><label>1TB ทั้งหมด<input id="total1tb" type="number" min="0"></label></div><button class="primary" style="width:100%;margin-top:13px" onclick="saveGlobalSettings()">บันทึกสถานะระบบ</button></div><h3 style="font-size:16px;margin:18px 0 10px">รายการสั่งซื้อและสลิปชำระเงิน</h3><div id="adminOrders"></div></div>
+</div></div>
+<script>
+const announcements=[
+"✦ ยินดีต้อนรับสู่ MINI CLOUD SERVER — คลาวด์เซิร์ฟเวอร์ที่พร้อมไปกับคุณ",
+"⚡ เพิ่มพื้นที่ได้ตามต้องการ เลือกแพ็กเกจได้สูงสุดถึง 1TB",
+"✧ แพ็กเกจ 500GB ตัวเลือกยอดนิยมของลูกค้า MINI",
+"♥ มีข้อสงสัยเกี่ยวกับแพ็กเกจ ติดต่อทีมงาน MINI ได้เลย"
+];let announcementIndex=0;
+setInterval(()=>{announcementIndex=(announcementIndex+1)%announcements.length;const el=document.getElementById('announcement');el.style.opacity=0;setTimeout(()=>{el.textContent=announcements[announcementIndex];el.style.opacity=1},250)},4200);
+let currentOrderCode=null,currentPlan='',currentPrice=0;
+const STATUSES=[
+{label:'รอตรวจสอบการชำระเงิน',detail:'ทีมงานกำลังตรวจสอบรายการชำระเงิน',progress:12},
+{label:'กำลังเตรียมระบบ',detail:'กำลังจัดเตรียมทรัพยากรสำหรับแพ็กเกจของคุณ',progress:35},
+{label:'กำลังติดตั้งระบบ',detail:'กำลังดำเนินการติดตั้งและตั้งค่าระบบ',progress:60},
+{label:'กำลังตรวจสอบระบบ',detail:'กำลังตรวจสอบความพร้อมก่อนส่งมอบ',progress:85},
+{label:'พร้อมใช้งาน',detail:'ระบบของคุณพร้อมแล้ว ทีมงานจะแจ้งรายละเอียดการเข้าใช้งาน',progress:100}
+];
+const DEFAULT_GLOBAL={state:'online',activity:'ระบบพร้อมให้บริการตามปกติ',capacity:{'100GB':{total:100,remaining:100},'250GB':{total:60,remaining:60},'500GB':{total:40,remaining:40},'1TB':{total:20,remaining:20}},updated:''};
+function getGlobalSettings(){try{return {...DEFAULT_GLOBAL,...JSON.parse(localStorage.getItem('miniGlobal')||'{}')}}catch(e){return DEFAULT_GLOBAL}}
+function saveGlobalSettings(){const g=getGlobalSettings(),state=document.getElementById('globalState').value,activity=document.getElementById('globalActivity').value.trim();g.state=state;g.activity=activity||'ไม่มีประกาศเพิ่มเติม';g.capacity={};[['100GB','cap100','total100'],['250GB','cap250','total250'],['500GB','cap500','total500'],['1TB','cap1tb','total1tb']].forEach(([p,r,t])=>{const remaining=Number(document.getElementById(r).value),total=Number(document.getElementById(t).value);if(!Number.isFinite(remaining)||!Number.isFinite(total)||remaining<0||total<0||remaining>total){alert('กรุณาตรวจสอบจำนวนคงเหลือ ต้องไม่เกินจำนวนทั้งหมด');throw new Error('invalid capacity')};g.capacity[p]={remaining,total}});g.updated=new Date().toLocaleString('th-TH');localStorage.setItem('miniGlobal',JSON.stringify(g));renderPublicStatus();alert('บันทึกสถานะระบบเรียบร้อย')}
+function renderPublicStatus(){const g=getGlobalSettings(),stateEl=document.getElementById('publicSystemState');if(!stateEl)return;stateEl.className='server-live '+g.state;stateEl.textContent=g.state==='online'?'ระบบออนไลน์':g.state==='maintenance'?'กำลังปรับปรุง':'หยุดให้บริการ';const cap=g.capacity||DEFAULT_GLOBAL.capacity;document.getElementById('publicCapacity').innerHTML=['100GB','250GB','500GB','1TB'].map(p=>{const c=cap[p]||{total:0,remaining:0};return `<div class="capacity-card"><small>MINI CLOUD · ${p}</small><strong>${Number(c.remaining).toLocaleString('th-TH')}</strong><em>แพ็กเกจคงเหลือ / ${Number(c.total).toLocaleString('th-TH')} แพ็กเกจ</em></div>`}).join('');document.getElementById('publicActivity').textContent=g.activity||'ไม่มีประกาศเพิ่มเติม';document.getElementById('publicUpdated').textContent='อัปเดตล่าสุด: '+(g.updated||'รอข้อมูลจากผู้ดูแลระบบ')}
+function getOrders(){try{return JSON.parse(localStorage.getItem('miniOrders')||'[]')}catch(e){return []}}
+function saveOrders(list){localStorage.setItem('miniOrders',JSON.stringify(list))}
+function checkout(plan,price){
+ currentPlan=plan;currentPrice=price;
+ document.getElementById('planName').textContent=plan;
+ document.getElementById('planPrice').textContent='$'+price.toFixed(2);
+ showCheckoutScreen('checkoutForm');
+ document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';
+}
+function showCheckoutScreen(id){['checkoutForm','payScreen','trackScreen','success'].forEach(x=>document.getElementById(x).style.display='none');document.getElementById(id).style.display='block'}
+function closeCheckout(){document.getElementById('modal').classList.remove('open');document.body.style.overflow=''}
+function createOrder(){
+ const email=document.getElementById('email');if(!email.value||!email.checkValidity()){email.reportValidity();return}
+ const code='MINI-'+Math.random().toString(36).slice(2,8).toUpperCase();
+ const order={code,plan:currentPlan,price:currentPrice,email:email.value,created:new Date().toISOString(),status:0,payment:'รอตรวจสอบ',slip:'ยังไม่ได้แนบสลิป',slipData:'',slipType:'',slipName:'',note:'',server:{state:'online',cpu:0,ramUsed:0,ramTotal:8,storageUsed:0,storageTotal:100,bandwidthUsed:0,bandwidthTotal:1000,uptime:'ยังไม่เริ่มนับ',node:'MINI CLOUD NODE-01',ip:'ยังไม่กำหนด'}};
+ const list=getOrders();list.unshift(order);saveOrders(list);currentOrderCode=code;
+ document.getElementById('payPlan').textContent=currentPlan;
+ document.getElementById('payPrice').textContent='$'+currentPrice.toFixed(2)+' / เดือน';
+ document.getElementById('payOrderCode').textContent=code;
+ showCheckoutScreen('payScreen');
+}
+function compressSlipImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1500/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.78))};img.onerror=reject;img.src=reader.result};reader.onerror=reject;reader.readAsDataURL(file)})}
+async function submitPayment(){
+ const file=document.getElementById('slipFile').files[0],list=getOrders(),o=list.find(x=>x.code===currentOrderCode);
+ if(!o){alert('ไม่พบคำสั่งซื้อ กรุณาเริ่มสั่งซื้อใหม่');return}
+ if(file){if(file.size>5*1024*1024){alert('ไฟล์ใหญ่เกิน 5MB กรุณาเลือกไฟล์ที่เล็กกว่านี้');return}
+  try{if(file.type.startsWith('image/')){o.slipData=await compressSlipImage(file);o.slipType='image/jpeg'}else if(file.type==='application/pdf'){if(file.size>1800*1024){alert('ไฟล์ PDF ต้องมีขนาดไม่เกิน 1.8MB');return}o.slipData=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)});o.slipType='application/pdf'}else{alert('รองรับเฉพาะไฟล์รูปภาพหรือ PDF');return}o.slipName=file.name;o.slip=file.name}catch(e){alert('อ่านไฟล์ไม่สำเร็จ กรุณาลองใหม่');return}}
+ o.payment='แจ้งชำระเงินแล้ว • รอแอดมินตรวจสอบ';saveOrders(list);renderTracking(o);showCheckoutScreen('trackScreen');
+}
+document.getElementById('slipFile').addEventListener('change',e=>{const f=e.target.files[0];document.getElementById('slipName').textContent=f?f.name+' · '+(f.size/1024).toFixed(0)+' KB':'ยังไม่ได้เลือกไฟล์'});
+function showTracking(){
+ const code=currentOrderCode||getOrders()[0]?.code;
+ const o=getOrders().find(x=>x.code===code);
+ if(!o){document.getElementById('trackingContent').innerHTML='<p class="muted">ยังไม่พบคำสั่งซื้อในเบราว์เซอร์นี้</p>';showCheckoutScreen('trackScreen');return}
+ renderTracking(o);showCheckoutScreen('trackScreen');
+}
+function safePct(used,total){const t=Number(total)||0;return t>0?Math.max(0,Math.min(100,Number(used||0)/t*100)):0}
+function fmtMetric(v){return (Number(v)||0).toLocaleString('th-TH',{maximumFractionDigits:2})}
+function renderTracking(o){
+ const st=STATUSES[o.status]||STATUSES[0],m=o.server||{},state=m.state||'online';
+ const stateLabel=state==='online'?'เซิร์ฟเวอร์ออนไลน์':state==='maintenance'?'กำลังปรับปรุงระบบ':state==='offline'?'ออฟไลน์':'กำลังเตรียมระบบ';
+ const metrics=[
+  {label:'CPU USAGE',icon:'◈',display:fmtMetric(m.cpu||0)+'%',pct:safePct(m.cpu||0,100)},
+  {label:'RAM MEMORY',icon:'▦',display:fmtMetric(m.ramUsed||0)+' <small>/ '+fmtMetric(m.ramTotal||8)+' GB</small>',pct:safePct(m.ramUsed||0,m.ramTotal||8)},
+  {label:'STORAGE',icon:'▤',display:fmtMetric(m.storageUsed||0)+' <small>/ '+fmtMetric(m.storageTotal||100)+' GB</small>',pct:safePct(m.storageUsed||0,m.storageTotal||100)},
+  {label:'BANDWIDTH',icon:'⇅',display:fmtMetric(m.bandwidthUsed||0)+' <small>/ '+fmtMetric(m.bandwidthTotal||1000)+' GB</small>',pct:safePct(m.bandwidthUsed||0,m.bandwidthTotal||1000)}
+ ];
+ const cards=metrics.map(x=>`<div class="metric-card"><div class="metric-label"><span>${x.icon} ${x.label}</span><span>${x.pct.toFixed(0)}%</span></div><div class="metric-value">${x.display}</div><div class="metric-bar"><span style="width:${x.pct}%"></span></div></div>`).join('');
+ const steps=STATUSES.map((x,i)=>`<div class="step ${i<=o.status?'done':''}"><span class="bubble">${i<=o.status?'✓':i+1}</span><div><b>${x.label}</b><div class="muted">${i===o.status?x.detail:(i<o.status?'ดำเนินการแล้ว':'รอดำเนินการ')}</div></div></div>`).join('');
+ document.getElementById('trackingContent').innerHTML=`<div class="status-wrap"><span class="status-pill">${st.label}</span><h2 style="margin:12px 0 3px">${o.plan} <span class="gradient">MINI CLOUD</span></h2><div class="muted">หมายเลขคำสั่งซื้อ <span class="track-code">${o.code}</span></div><div class="progress-track"><div class="progress-fill" style="width:${st.progress}%"></div></div><div class="muted">${st.progress}% · ${st.detail}</div></div>
+ <div class="server-dashboard"><div class="server-head"><div><div class="kicker">LIVE SERVER MONITOR</div><b style="font-size:16px">ภาพรวมทรัพยากรเซิร์ฟเวอร์</b><div class="muted">ข้อมูลล่าสุดจากผู้ดูแลระบบ</div></div><span class="server-live ${state}">${stateLabel}</span></div><div class="metric-grid">${cards}</div><div class="server-meta"><div><small>SERVER NODE</small><b>${m.node||'MINI CLOUD NODE-01'}</b></div><div><small>UPTIME</small><b>${m.uptime||'ยังไม่เริ่มนับ'}</b></div><div><small>SERVER IP</small><b>${m.ip||'ยังไม่กำหนด'}</b></div><div><small>อัปเดตล่าสุด</small><b>${m.updated||'รอแอดมินอัปเดต'}</b></div></div></div>
+ <div class="timeline">${steps}</div><div class="notice">สถานะล่าสุดจากทีมงาน: ${o.note||'รอการอัปเดตจากผู้ดูแลระบบ'}</div><div class="muted">สถานะการชำระเงิน: ${o.payment}</div>`;
+}
+function closeAdmin(){document.getElementById('adminModal').classList.remove('open');document.body.style.overflow=''}
+function openAdmin(){document.getElementById('adminModal').classList.add('open');document.body.style.overflow='hidden';document.getElementById('adminLogin').style.display='block';document.getElementById('adminPanel').style.display='none';}
+function adminLogin(){
+ // Prototype-only gate. Replace with server-side authentication before production.
+ if(document.getElementById('adminPassword').value!=='miniadmin'){alert('รหัสผ่านไม่ถูกต้อง');return}
+ document.getElementById('adminLogin').style.display='none';document.getElementById('adminPanel').style.display='block';loadGlobalAdmin();renderAdmin();
+}
+function loadGlobalAdmin(){const g=getGlobalSettings();document.getElementById('globalState').value=g.state||'online';document.getElementById('globalActivity').value=g.activity||'';const c=g.capacity||DEFAULT_GLOBAL.capacity;[['100GB','cap100','total100'],['250GB','cap250','total250'],['500GB','cap500','total500'],['1TB','cap1tb','total1tb']].forEach(([p,r,t])=>{document.getElementById(r).value=c[p]?.remaining??0;document.getElementById(t).value=c[p]?.total??0})}
+function renderAdmin(){
+ const orders=getOrders(),root=document.getElementById('adminOrders');
+ if(!orders.length){root.innerHTML='<p class="muted">ยังไม่มีคำสั่งซื้อ</p>';return}
+ root.innerHTML=orders.map(o=>{
+ const m=o.server||{state:'online',cpu:0,ramUsed:0,ramTotal:8,storageUsed:0,storageTotal:100,bandwidthUsed:0,bandwidthTotal:1000,uptime:'ยังไม่เริ่มนับ',node:'MINI CLOUD NODE-01',ip:'ยังไม่กำหนด'};
+ return `<div class="admin-order"><b>${o.code}</b><div class="muted">${o.plan} · $${Number(o.price).toFixed(2)} / เดือน · ${o.email}</div><div class="muted">หลักฐานการชำระเงิน: ${o.slipName||o.slip||'ยังไม่ได้แนบสลิป'}</div>${o.slipData?`<div class="slip-preview"><b style="display:block;margin-bottom:9px">ภาพสลิปจากลูกค้า</b>${o.slipType==='application/pdf'?`<iframe src="${o.slipData}" title="Payment slip PDF"></iframe>`:`<a href="${o.slipData}" target="_blank" rel="noopener"><img src="${o.slipData}" alt="ภาพสลิปการชำระเงิน"></a>`}<a href="${o.slipData}" download="${(o.slipName||'payment-slip').replace(/[^a-zA-Z0-9._-]/g,'_')}">เปิด / ดาวน์โหลดหลักฐาน</a></div>`:'<div class="notice">ยังไม่มีไฟล์สลิปแนบในรายการนี้</div>'}
+ <div class="field"><label>สถานะการชำระเงิน</label><select id="pay-${o.code}"><option ${o.payment.startsWith('รอตรวจสอบ')?'selected':''}>รอตรวจสอบ</option><option ${o.payment.startsWith('แจ้งชำระ')?'selected':''}>แจ้งชำระเงินแล้ว</option><option ${o.payment==='ชำระเงินสำเร็จ'?'selected':''}>ชำระเงินสำเร็จ</option><option ${o.payment==='ต้องตรวจสอบเพิ่มเติม'?'selected':''}>ต้องตรวจสอบเพิ่มเติม</option></select></div>
+ <div class="field"><label>สถานะการดำเนินงาน</label><select id="status-${o.code}">${STATUSES.map((s,i)=>`<option value="${i}" ${i===o.status?'selected':''}>${s.label}</option>`).join('')}</select></div>
+ <div class="field"><label>ข้อความแจ้งลูกค้า</label><input id="note-${o.code}" value="${(o.note||'').replace(/"/g,'&quot;')}" placeholder="เช่น กำลังดำเนินการติดตั้งระบบ"></div>
+ <div class="admin-metrics"><h4>◈ ตั้งค่าการใช้งานทรัพยากรเซิร์ฟเวอร์</h4>
+ <div class="field"><label>สถานะเซิร์ฟเวอร์</label><select id="srv-state-${o.code}"><option value="online" ${m.state==='online'?'selected':''}>ออนไลน์</option><option value="maintenance" ${m.state==='maintenance'?'selected':''}>กำลังปรับปรุง</option><option value="offline" ${m.state==='offline'?'selected':''}>ออฟไลน์</option><option value="provisioning" ${m.state==='provisioning'?'selected':''}>กำลังเตรียมระบบ</option></select></div>
+ <div class="admin-metric-grid">
+ <label>CPU ใช้ไป (%)<input type="number" min="0" max="100" step="0.1" id="cpu-${o.code}" value="${m.cpu??0}"></label>
+ <label>RAM ใช้ไป (GB)<input type="number" min="0" step="0.1" id="ramUsed-${o.code}" value="${m.ramUsed??0}"></label>
+ <label>RAM ทั้งหมด (GB)<input type="number" min="0.1" step="0.1" id="ramTotal-${o.code}" value="${m.ramTotal??8}"></label>
+ <label>พื้นที่ใช้ไป (GB)<input type="number" min="0" step="0.1" id="storageUsed-${o.code}" value="${m.storageUsed??0}"></label>
+ <label>พื้นที่ทั้งหมด (GB)<input type="number" min="0.1" step="0.1" id="storageTotal-${o.code}" value="${m.storageTotal??100}"></label>
+ <label>แบนด์วิดท์ใช้ไป (GB)<input type="number" min="0" step="0.1" id="bandwidthUsed-${o.code}" value="${m.bandwidthUsed??0}"></label>
+ <label>แบนด์วิดท์ทั้งหมด (GB)<input type="number" min="0.1" step="0.1" id="bandwidthTotal-${o.code}" value="${m.bandwidthTotal??1000}"></label>
+ <label>Uptime<input type="text" id="uptime-${o.code}" value="${m.uptime||'ยังไม่เริ่มนับ'}" placeholder="เช่น 12 วัน 4 ชั่วโมง"></label>
+ <label>ชื่อ Node<input type="text" id="node-${o.code}" value="${m.node||'MINI CLOUD NODE-01'}"></label>
+ <label>IP เซิร์ฟเวอร์<input type="text" id="ip-${o.code}" value="${m.ip||'ยังไม่กำหนด'}"></label>
+ </div></div><button class="primary" onclick="updateOrder('${o.code}')">บันทึกข้อมูลและสถานะ</button></div>`;
+ }).join('');
+}
+function updateOrder(code){
+ const list=getOrders(),o=list.find(x=>x.code===code);if(!o)return;
+ const num=id=>Number(document.getElementById(id+'-'+code).value);
+ const cpu=num('cpu'),ramUsed=num('ramUsed'),ramTotal=num('ramTotal'),storageUsed=num('storageUsed'),storageTotal=num('storageTotal'),bandwidthUsed=num('bandwidthUsed'),bandwidthTotal=num('bandwidthTotal');
+ if([cpu,ramUsed,ramTotal,storageUsed,storageTotal,bandwidthUsed,bandwidthTotal].some(v=>!Number.isFinite(v)||v<0)||cpu>100||ramTotal<=0||storageTotal<=0||bandwidthTotal<=0||ramUsed>ramTotal||storageUsed>storageTotal||bandwidthUsed>bandwidthTotal){alert('กรุณาตรวจสอบตัวเลขการใช้งาน ต้องไม่ติดลบ และยอดใช้ต้องไม่เกินความจุรวม');return}
+ o.payment=document.getElementById('pay-'+code).value;o.status=Number(document.getElementById('status-'+code).value);o.note=document.getElementById('note-'+code).value;
+ o.server={state:document.getElementById('srv-state-'+code).value,cpu,ramUsed,ramTotal,storageUsed,storageTotal,bandwidthUsed,bandwidthTotal,uptime:document.getElementById('uptime-'+code).value,node:document.getElementById('node-'+code).value,ip:document.getElementById('ip-'+code).value,updated:new Date().toLocaleString('th-TH')};
+ if(o.payment==='ชำระเงินสำเร็จ'&&o.status===0)o.status=1;
+ saveOrders(list);renderAdmin();alert('บันทึกข้อมูลเซิร์ฟเวอร์และสถานะเรียบร้อย');
+}
+document.getElementById('year').textContent=new Date().getFullYear();renderPublicStatus();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCheckout();closeAdmin()}});
+</script>
+</body></html>
