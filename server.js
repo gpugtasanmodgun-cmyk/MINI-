@@ -15,6 +15,7 @@ if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length < 12) {
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const defaultSettings = {
   state: 'online', activity: 'ระบบพร้อมให้บริการตามปกติ', updated: '',
+  showOnline: true, blurOnline: false, reviews: [],
   capacity: {
     '100GB': { total: 100, remaining: 100 }, '250GB': { total: 60, remaining: 60 },
     '500GB': { total: 40, remaining: 40 }, '1TB': { total: 20, remaining: 20 }
@@ -27,6 +28,8 @@ function readDB() {
 let db = readDB();
 if (!Array.isArray(db.orders)) db.orders = [];
 if (!db.settings) db.settings = defaultSettings;
+db.settings = { ...defaultSettings, ...db.settings };
+if (!Array.isArray(db.settings.reviews)) db.settings.reviews = [];
 function saveDB() {
   const tmp = DB_FILE + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify(db));
@@ -56,6 +59,15 @@ function activeVisitors() {
   return visitors.size;
 }
 app.get('/api/public', (req, res) => res.json({ settings: db.settings, online: activeVisitors() }));
+app.get('/api/customer/:customerId/orders', (req, res) => {
+  const customerId = String(req.params.customerId || '').slice(0, 80);
+  const key = String(req.query.key || '');
+  if (!/^[a-f0-9]{64}$/i.test(key)) return res.status(401).json({ error: 'ไม่สามารถยืนยันบัญชีลูกค้าได้ กรุณาใช้อุปกรณ์เดิมที่ใช้สั่งซื้อ' });
+  const keyHash = crypto.createHash('sha256').update(key).digest('hex');
+  const orders = db.orders.filter(o => o.customerId === customerId && o.customerKeyHash && o.customerKeyHash === keyHash)
+    .map(o => { const copy = cleanOrder(o); delete copy.email; return copy; });
+  res.json({ orders });
+});
 app.post('/api/heartbeat', (req, res) => {
   const id = String(req.body.sessionId || '').slice(0, 100);
   if (id) visitors.set(id, Date.now());
@@ -71,17 +83,31 @@ app.get('/api/admin/data', requireAdmin, (req, res) => res.json({ orders: db.ord
 app.patch('/api/admin/settings', requireAdmin, (req, res) => {
   const s = req.body || {};
   if (!['online', 'maintenance', 'offline'].includes(s.state)) return res.status(400).json({ error: 'สถานะระบบไม่ถูกต้อง' });
-  db.settings = { ...db.settings, state: s.state, activity: String(s.activity || '').slice(0, 500), capacity: s.capacity || db.settings.capacity, updated: new Date().toLocaleString('th-TH') };
+  const reviews = Array.isArray(s.reviews) ? s.reviews.slice(0, 40).map(r => ({
+    name: String(r.name || '').trim().slice(0, 50),
+    stars: Math.max(1, Math.min(5, Math.round(Number(r.stars) || 5))),
+    comment: String(r.comment || '').trim().slice(0, 500),
+    created: String(r.created || new Date().toISOString()).slice(0, 40)
+  })).filter(r => r.name && r.comment) : db.settings.reviews;
+  db.settings = {
+    ...db.settings, state: s.state,
+    activity: String(s.activity || '').slice(0, 500),
+    capacity: s.capacity || db.settings.capacity,
+    showOnline: s.showOnline === undefined ? db.settings.showOnline : !!s.showOnline,
+    blurOnline: s.blurOnline === undefined ? db.settings.blurOnline : !!s.blurOnline,
+    reviews,
+    updated: new Date().toLocaleString('th-TH')
+  };
   saveDB(); res.json({ settings: db.settings });
 });
 app.post('/api/orders', (req, res) => {
-  const { plan, price, email, customerId, durationDays, category } = req.body || {};
-  if (!plan || !Number.isFinite(Number(price)) || Number(price) <= 0 || !email || !customerId) return res.status(400).json({ error: 'ข้อมูลคำสั่งซื้อไม่ครบถ้วน' });
+  const { plan, price, email, customerId, customerKey, durationDays, category } = req.body || {};
+  if (!plan || !Number.isFinite(Number(price)) || Number(price) <= 0 || !email || !customerId || !/^[a-f0-9]{64}$/i.test(String(customerKey || ''))) return res.status(400).json({ error: 'ข้อมูลคำสั่งซื้อไม่ครบถ้วน กรุณารีเฟรชหน้าเว็บแล้วลองใหม่' });
   if (db.orders.length > 10000) return res.status(429).json({ error: 'ขณะนี้มีคำสั่งซื้อจำนวนมาก กรุณาติดต่อทีมงาน' });
   const code = 'MINI-' + crypto.randomBytes(4).toString('hex').toUpperCase();
   const now = new Date().toISOString();
   const order = {
-    code, customerId: String(customerId).slice(0, 80), plan: String(plan).slice(0, 80), category: String(category || 'monthly'),
+    code, customerId: String(customerId).slice(0, 80), customerKeyHash: crypto.createHash('sha256').update(String(customerKey)).digest('hex'), plan: String(plan).slice(0, 80), category: String(category || 'monthly'),
     price: Number(price), durationDays: Math.max(1, Number(durationDays) || 30), email: String(email).slice(0, 200),
     created: now, status: 0, payment: 'รอตรวจสอบ', slip: 'ยังไม่ได้แนบสลิป', slipData: '', slipType: '', slipName: '',
     note: '', suspended: false, startedAt: null, expiresAt: null, server: { state: 'provisioning', cpu: 0, ramUsed: 0, ramTotal: 8, storageUsed: 0, storageTotal: 100, bandwidthUsed: 0, bandwidthTotal: 1000, uptime: 'ยังไม่เริ่มนับ', node: 'MINI CLOUD NODE-01', ip: 'ยังไม่กำหนด' }
