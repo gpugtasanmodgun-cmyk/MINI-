@@ -1,173 +1,129 @@
-// Mini Cloud server — ไม่ต้องติดตั้งแพ็กเกจเพิ่ม (ใช้ Node.js ล้วน)
-const http = require('http');
+const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const PORT = process.env.PORT || 3000;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'changeme';
+const app = express();
+const PORT = process.env.PORT || 10000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
-const DB_FILE = path.join(DATA_DIR, 'orders.json');
-const SECRET = crypto.createHash('sha256').update('mini-cloud:' + ADMIN_PASSWORD).digest();
-const MAX_BODY = 8 * 1024 * 1024;
-
+const DB_FILE = path.join(DATA_DIR, 'mini-cloud-data.json');
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length < 12) {
+  console.error('Set ADMIN_PASSWORD to a strong password of at least 12 characters in Render Environment.');
+  process.exit(1);
+}
 fs.mkdirSync(DATA_DIR, { recursive: true });
-let orders = [];
-try { orders = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); } catch (e) { orders = []; }
-function save() {
+const defaultSettings = {
+  state: 'online', activity: 'ระบบพร้อมให้บริการตามปกติ', updated: '',
+  capacity: {
+    '100GB': { total: 100, remaining: 100 }, '250GB': { total: 60, remaining: 60 },
+    '500GB': { total: 40, remaining: 40 }, '1TB': { total: 20, remaining: 20 }
+  }
+};
+function readDB() {
+  try { return JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); }
+  catch { return { orders: [], settings: defaultSettings }; }
+}
+let db = readDB();
+if (!Array.isArray(db.orders)) db.orders = [];
+if (!db.settings) db.settings = defaultSettings;
+function saveDB() {
   const tmp = DB_FILE + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(orders));
+  fs.writeFileSync(tmp, JSON.stringify(db));
   fs.renameSync(tmp, DB_FILE);
 }
-
-// ---------- admin token (ลงชื่อด้วย HMAC อยู่รอดแม้เซิร์ฟเวอร์รีสตาร์ท) ----------
-function makeToken() {
-  const exp = Date.now() + 12 * 3600 * 1000;
-  const sig = crypto.createHmac('sha256', SECRET).update(String(exp)).digest('hex');
-  return exp + '.' + sig;
+const sessions = new Map();
+const visitors = new Map();
+const STATUSES = [
+  { label: 'รอตรวจสอบการชำระเงิน', detail: 'ทีมงานกำลังตรวจสอบรายการชำระเงิน', progress: 12 },
+  { label: 'กำลังเตรียมระบบ', detail: 'กำลังจัดเตรียมทรัพยากรสำหรับแพ็กเกจของคุณ', progress: 35 },
+  { label: 'กำลังติดตั้งระบบ', detail: 'กำลังดำเนินการติดตั้งและตั้งค่าระบบ', progress: 60 },
+  { label: 'กำลังตรวจสอบระบบ', detail: 'กำลังตรวจสอบความพร้อมก่อนส่งมอบ', progress: 85 },
+  { label: 'พร้อมใช้งาน', detail: 'ระบบของคุณพร้อมแล้ว', progress: 100 }
+];
+app.use(express.json({ limit: '12mb' }));
+app.use(express.static(__dirname));
+function requireAdmin(req, res, next) {
+  const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  const expiry = sessions.get(token);
+  if (!expiry || expiry < Date.now()) return res.status(401).json({ error: 'กรุณาเข้าสู่ระบบผู้ดูแลใหม่' });
+  next();
 }
-function validToken(t) {
-  if (!t) return false;
-  const [exp, sig] = t.split('.');
-  if (!exp || !sig || Number(exp) < Date.now()) return false;
-  const good = crypto.createHmac('sha256', SECRET).update(exp).digest('hex');
-  return sig.length === good.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(good));
+function cleanOrder(o) { const copy = { ...o }; delete copy.slipData; return copy; }
+function activeVisitors() {
+  const cutoff = Date.now() - 90000;
+  for (const [id, last] of visitors) if (last < cutoff) visitors.delete(id);
+  return visitors.size;
 }
-function isAdmin(req) {
-  const m = /(?:^|;\s*)mc_admin=([^;]+)/.exec(req.headers.cookie || '');
-  return m && validToken(decodeURIComponent(m[1]));
-}
-
-// ---------- helpers ----------
-function send(res, code, obj, headers = {}) {
-  const body = JSON.stringify(obj);
-  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
-  res.end(body);
-}
-function readBody(req) {
-  return new Promise((resolve, reject) => {
-    let size = 0; const chunks = [];
-    req.on('data', c => { size += c.length; if (size > MAX_BODY) { reject(new Error('ไฟล์ใหญ่เกินไป')); req.destroy(); } else chunks.push(c); });
-    req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch (e) { reject(new Error('ข้อมูลไม่ถูกต้อง')); } });
-    req.on('error', reject);
-  });
-}
-function newCode() {
-  let c;
-  do { c = 'MC-' + crypto.randomBytes(3).toString('hex').toUpperCase(); } while (orders.some(o => o.code === c));
-  return c;
-}
-const publicOrder = o => { const { slipData, ...rest } = o; return { ...rest, hasSlip: !!slipData }; };
-const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
-const str = (v, max = 300) => String(v == null ? '' : v).slice(0, max);
-
-// ---------- API ----------
-async function api(req, res, url) {
-  const p = url.pathname;
-  try {
-    if (req.method === 'POST' && p === '/api/orders') {
-      const b = await readBody(req);
-      const email = str(b.email, 200).trim().toLowerCase();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { error: 'อีเมลไม่ถูกต้อง' });
-      if (!b.plan) return send(res, 400, { error: 'ไม่พบแพ็กเกจ' });
-      const order = {
-        code: newCode(), plan: str(b.plan, 80), price: num(b.price), currency: b.currency === 'USD' ? 'USD' : 'THB',
-        period: str(b.period, 40) || '/ เดือน', email, created: Date.now(),
-        payment: 'รอตรวจสอบการชำระเงิน', status: 0, note: '', server: { state: 'provisioning' },
-        slipData: '', slipType: '', slipName: ''
-      };
-      orders.unshift(order); save();
-      return send(res, 200, { order: publicOrder(order) });
-    }
-
-    let m = /^\/api\/orders\/([^/]+)(\/payment)?$/.exec(p);
-    if (m) {
-      const code = decodeURIComponent(m[1]).toUpperCase();
-      const o = orders.find(x => x.code === code);
-      if (m[2] && req.method === 'POST') {
-        const b = await readBody(req);
-        if (!o || o.email !== str(b.email, 200).trim().toLowerCase()) return send(res, 404, { error: 'ไม่พบคำสั่งซื้อ' });
-        if (b.slipData) {
-          if (!/^data:(image\/[a-z+.-]+|application\/pdf);base64,/i.test(b.slipData)) return send(res, 400, { error: 'ไฟล์สลิปไม่ถูกต้อง' });
-          o.slipData = b.slipData; o.slipType = str(b.slipType, 60); o.slipName = str(b.slipName, 150);
-        }
-        if (o.payment !== 'ชำระเงินสำเร็จ') o.payment = 'แจ้งชำระเงินแล้ว';
-        save();
-        return send(res, 200, { order: publicOrder(o) });
-      }
-      if (!m[2] && req.method === 'GET') {
-        const email = str(url.searchParams.get('email'), 200).trim().toLowerCase();
-        if (!o || o.email !== email) return send(res, 404, { error: 'ไม่พบคำสั่งซื้อ กรุณาตรวจสอบอีเมลและรหัสอีกครั้ง' });
-        return send(res, 200, { order: publicOrder(o) });
-      }
-    }
-
-    if (req.method === 'POST' && p === '/api/cloud-admin/login') {
-      const b = await readBody(req);
-      const a = crypto.createHash('sha256').update(String(b.password || '')).digest();
-      const z = crypto.createHash('sha256').update(ADMIN_PASSWORD).digest();
-      if (!crypto.timingSafeEqual(a, z)) return send(res, 401, { error: 'รหัสผ่านไม่ถูกต้อง' });
-      const secure = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
-      return send(res, 200, { ok: true }, { 'Set-Cookie': `mc_admin=${encodeURIComponent(makeToken())}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200${secure}` });
-    }
-
-    if (p === '/api/cloud-admin/orders' && req.method === 'GET') {
-      if (!isAdmin(req)) return send(res, 401, { error: 'หมดเวลาการเข้าสู่ระบบ' });
-      return send(res, 200, { orders });
-    }
-
-    m = /^\/api\/cloud-admin\/orders\/([^/]+)$/.exec(p);
-    if (m && req.method === 'PUT') {
-      if (!isAdmin(req)) return send(res, 401, { error: 'หมดเวลาการเข้าสู่ระบบ' });
-      const o = orders.find(x => x.code === decodeURIComponent(m[1]).toUpperCase());
-      if (!o) return send(res, 404, { error: 'ไม่พบคำสั่งซื้อ' });
-      const b = await readBody(req);
-      o.payment = str(b.payment, 60) || o.payment;
-      o.status = Math.max(0, Math.min(4, Math.round(num(b.status, o.status))));
-      o.note = str(b.note, 500);
-      const d = new Date();
-      o.server = {
-        state: ['online', 'maintenance', 'offline', 'provisioning'].includes(b.state) ? b.state : 'online',
-        cpu: num(b.cpu), ramUsed: num(b.ramUsed), ramTotal: num(b.ramTotal, 8),
-        storageUsed: num(b.storageUsed), storageTotal: num(b.storageTotal, 100),
-        bandwidthUsed: num(b.bandwidthUsed), bandwidthTotal: num(b.bandwidthTotal, 1000),
-        uptime: str(b.uptime, 60), expiresAt: str(b.expiresAt, 20), node: str(b.node, 80), ip: str(b.ip, 80),
-        updated: d.toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' })
-      };
-      save();
-      return send(res, 200, { order: o });
-    }
-    return send(res, 404, { error: 'ไม่พบ API นี้' });
-  } catch (e) {
-    return send(res, 500, { error: e.message || 'เซิร์ฟเวอร์ผิดพลาด' });
-  }
-}
-
-// ---------- server ----------
-http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://localhost');
-  if (url.pathname.startsWith('/api/')) return api(req, res, url);
-  if (url.pathname === '/' || url.pathname === '/index.html') {
-    return fs.readFile(path.join(__dirname, 'index.html'), (err, buf) => {
-      if (err) { res.writeHead(500); return res.end('index.html not found'); }
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
-      res.end(buf);
-    });
-  }
-  if (url.pathname.startsWith('/assets/')) {
-    const types = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' };
-    const dir = path.join(__dirname, 'assets');
-    const file = path.join(dir, decodeURIComponent(url.pathname.slice(8)));
-    if (!file.startsWith(dir + path.sep)) { res.writeHead(403); return res.end('Forbidden'); }
-    return fs.readFile(file, (err, buf) => {
-      if (err) { res.writeHead(404); return res.end('Not found'); }
-      res.writeHead(200, { 'Content-Type': types[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'public, max-age=86400' });
-      res.end(buf);
-    });
-  }
-  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-  res.end('Not found');
-}).listen(PORT, () => {
-  console.log('Mini Cloud running on port ' + PORT);
-  if (ADMIN_PASSWORD === 'changeme') console.warn('⚠ ยังไม่ได้ตั้ง ADMIN_PASSWORD — ใช้รหัส changeme ชั่วคราว');
+app.get('/api/public', (req, res) => res.json({ settings: db.settings, online: activeVisitors() }));
+app.post('/api/heartbeat', (req, res) => {
+  const id = String(req.body.sessionId || '').slice(0, 100);
+  if (id) visitors.set(id, Date.now());
+  res.json({ online: activeVisitors() });
 });
+app.post('/api/admin/login', (req, res) => {
+  if (!req.body || req.body.password !== ADMIN_PASSWORD) return res.status(401).json({ error: 'รหัสผ่านไม่ถูกต้อง' });
+  const token = crypto.randomBytes(32).toString('hex');
+  sessions.set(token, Date.now() + 8 * 60 * 60 * 1000);
+  res.json({ token, expiresIn: 28800 });
+});
+app.get('/api/admin/data', requireAdmin, (req, res) => res.json({ orders: db.orders, settings: db.settings, online: activeVisitors() }));
+app.patch('/api/admin/settings', requireAdmin, (req, res) => {
+  const s = req.body || {};
+  if (!['online', 'maintenance', 'offline'].includes(s.state)) return res.status(400).json({ error: 'สถานะระบบไม่ถูกต้อง' });
+  db.settings = { ...db.settings, state: s.state, activity: String(s.activity || '').slice(0, 500), capacity: s.capacity || db.settings.capacity, updated: new Date().toLocaleString('th-TH') };
+  saveDB(); res.json({ settings: db.settings });
+});
+app.post('/api/orders', (req, res) => {
+  const { plan, price, email, customerId, durationDays, category } = req.body || {};
+  if (!plan || !Number.isFinite(Number(price)) || Number(price) <= 0 || !email || !customerId) return res.status(400).json({ error: 'ข้อมูลคำสั่งซื้อไม่ครบถ้วน' });
+  if (db.orders.length > 10000) return res.status(429).json({ error: 'ขณะนี้มีคำสั่งซื้อจำนวนมาก กรุณาติดต่อทีมงาน' });
+  const code = 'MINI-' + crypto.randomBytes(4).toString('hex').toUpperCase();
+  const now = new Date().toISOString();
+  const order = {
+    code, customerId: String(customerId).slice(0, 80), plan: String(plan).slice(0, 80), category: String(category || 'monthly'),
+    price: Number(price), durationDays: Math.max(1, Number(durationDays) || 30), email: String(email).slice(0, 200),
+    created: now, status: 0, payment: 'รอตรวจสอบ', slip: 'ยังไม่ได้แนบสลิป', slipData: '', slipType: '', slipName: '',
+    note: '', suspended: false, startedAt: null, expiresAt: null, server: { state: 'provisioning', cpu: 0, ramUsed: 0, ramTotal: 8, storageUsed: 0, storageTotal: 100, bandwidthUsed: 0, bandwidthTotal: 1000, uptime: 'ยังไม่เริ่มนับ', node: 'MINI CLOUD NODE-01', ip: 'ยังไม่กำหนด' }
+  };
+  db.orders.unshift(order); saveDB(); res.status(201).json({ order: cleanOrder(order) });
+});
+app.get('/api/orders/:code', (req, res) => {
+  const order = db.orders.find(o => o.code === req.params.code);
+  if (!order || order.customerId !== String(req.query.customerId || '')) return res.status(404).json({ error: 'ไม่พบคำสั่งซื้อหรือรหัสลูกค้าไม่ตรงกัน' });
+  res.json({ order: cleanOrder(order) });
+});
+app.post('/api/orders/:code/payment', (req, res) => {
+  const order = db.orders.find(o => o.code === req.params.code && o.customerId === String(req.body.customerId || ''));
+  if (!order) return res.status(404).json({ error: 'ไม่พบคำสั่งซื้อ' });
+  const { slipData, slipType, slipName } = req.body;
+  if (slipData) {
+    if (!/^data:(image\/(jpeg|png|webp)|application\/pdf);base64,/.test(slipData) || slipData.length > 11 * 1024 * 1024) return res.status(400).json({ error: 'ไฟล์สลิปไม่ถูกต้องหรือมีขนาดใหญ่เกินไป' });
+    order.slipData = slipData; order.slipType = slipType; order.slipName = String(slipName || 'payment-slip').slice(0, 160); order.slip = order.slipName;
+  }
+  order.payment = 'แจ้งชำระเงินแล้ว • รอแอดมินตรวจสอบ'; saveDB(); res.json({ order: cleanOrder(order) });
+});
+app.patch('/api/admin/orders/:code', requireAdmin, (req, res) => {
+  const order = db.orders.find(o => o.code === req.params.code);
+  if (!order) return res.status(404).json({ error: 'ไม่พบคำสั่งซื้อ' });
+  const patch = req.body || {};
+  const previousDurationDays = Number(order.durationDays || 30);
+  const allowed = ['payment','status','note','server','suspended','durationDays'];
+  for (const key of allowed) if (patch[key] !== undefined) order[key] = patch[key];
+  if (patch.durationDays !== undefined && order.startedAt && Number(patch.durationDays) > 0 && Number(patch.durationDays) !== previousDurationDays) order.expiresAt = new Date(Date.now() + Number(patch.durationDays) * 86400000).toISOString();
+  if (order.payment === 'ชำระเงินสำเร็จ' && !order.startedAt && !order.suspended) {
+    order.startedAt = new Date().toISOString();
+    order.expiresAt = new Date(Date.now() + Math.max(1, Number(order.durationDays) || 30) * 86400000).toISOString();
+  }
+  if (order.payment !== 'ชำระเงินสำเร็จ' && !order.startedAt) order.expiresAt = null;
+  saveDB(); res.json({ order: cleanOrder(order) });
+});
+app.get('/api/admin/slips/:code', requireAdmin, (req, res) => {
+  const order = db.orders.find(o => o.code === req.params.code);
+  if (!order || !order.slipData) return res.status(404).send('ไม่พบสลิป');
+  const match = order.slipData.match(/^data:([^;]+);base64,(.+)$/);
+  if (!match) return res.status(400).send('ไฟล์ไม่ถูกต้อง');
+  res.type(match[1]).send(Buffer.from(match[2], 'base64'));
+});
+app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.listen(PORT, () => console.log(`MINI CLOUD listening on ${PORT}; data: ${DB_FILE}`));

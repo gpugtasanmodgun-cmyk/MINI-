@@ -1,8 +1,10 @@
 {
   "name": "mini-cloud-server",
-  "version": "1.0.0",
+  "version": "4.0.0",
   "private": true,
+  "description": "MINI Cloud Server storefront and persistent admin dashboard",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" }
+  "engines": { "node": ">=20" },
+  "dependencies": { "express": "^4.21.2" }
 }

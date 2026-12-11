@@ -1,16 +1,16 @@
 services:
   - type: web
-    runtime: node
     name: mini-cloud-server
+    runtime: node
     plan: starter
-    buildCommand: echo "No build step required"
-    startCommand: node server.js
-    envVars:
-      - key: ADMIN_PASSWORD
-        sync: false
-      - key: DATA_DIR
-        value: /var/data
+    buildCommand: npm install
+    startCommand: npm start
     disk:
       name: mini-cloud-data
       mountPath: /var/data
       sizeGB: 1
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      - key: ADMIN_PASSWORD
+        sync: false
